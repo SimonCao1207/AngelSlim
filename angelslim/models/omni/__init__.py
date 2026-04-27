@@ -12,5 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+def _safe_import(name):
+    try:
+        __import__(__name__ + "." + name, fromlist=["*"])
+    except (ImportError, AttributeError):
+        pass
 
-from .qwen3_omni import Qwen_Omni  # noqa: F401
+_safe_import("qwen3_omni")

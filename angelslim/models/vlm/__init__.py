@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .hunyuan_vl import HunyuanVL  # noqa: F401
-from .qwen3_5 import Qwen3_5  # noqa: F401
-from .qwen3_vl import Qwen3VL  # noqa: F401
-from .qwen3_vl_moe import Qwen3VLMoE  # noqa: F401
-from .qwen_vl import QwenVL  # noqa: F401
+def _safe_import(name):
+    try:
+        __import__(__name__ + "." + name, fromlist=["*"])
+    except (ImportError, AttributeError):
+        pass
+
+for _m in ("hunyuan_vl", "qwen3_5", "qwen3_vl", "qwen3_vl_moe", "qwen_vl"):
+    _safe_import(_m)

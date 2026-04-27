@@ -12,12 +12,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .deepseek import DeepSeek  # noqa: F401
-from .glm import GLM  # noqa: F401
-from .hunyuan_dense import HunyuanDense  # noqa: F401
-from .hunyuan_moe import HunyuanMoE  # noqa: F401
-from .hunyuan_v3_moe import HYV3MoE  # noqa: F401
-from .kimi_k2 import KimiK2  # noqa: F401
-from .llama import Llama  # noqa: F401
-from .qwen import Qwen  # noqa: F401
-from .seed_oss import SeedOss  # noqa: F401
+# Each `from .X import Y` is wrapped in try/except so that AngelSlim's
+# package-level import does not fail when the user's transformers version
+# lacks one of the model modules (e.g. hy_v3 is 5.6+; we run on 4.57.1 to
+# satisfy sglang's pin and keep the eagle3 modeling file's 4.x APIs working).
+# The Eagle3 inference path used by benchmark_eagle.py does not need any of
+# these wrappers.
+def _safe_import(name):
+    try:
+        __import__(__name__ + "." + name, fromlist=["*"])
+    except (ImportError, AttributeError):
+        pass
+
+for _m in ("deepseek", "glm", "hunyuan_dense", "hunyuan_moe",
+           "hunyuan_v3_moe", "kimi_k2", "llama", "qwen", "seed_oss"):
+    _safe_import(_m)
